@@ -1,0 +1,34 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+logging:
+  structured:
+    format:
+      console:
+
+booklending:
+  borrowing:
+    max-books-per-member: 2
+    max-loan-duration-days: 14
+    allow-borrow-if-overdue: false
+  reconciliation:
+    enabled: false
+
+resilience4j:
+  retry:
+    instances:
+      book-service:
+        wait-duration: 10ms
+      member-service:
+        wait-duration: 10ms
+  circuitbreaker:
+    instances:
+      book-service:
+        automatic-transition-from-open-to-half-open-enabled: false
+        wait-duration-in-open-state: 60s
+      member-service:
+        automatic-transition-from-open-to-half-open-enabled: false
+        wait-duration-in-open-state: 60s

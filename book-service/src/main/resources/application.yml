@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: book-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:booksdb}
+    username: ${DB_USER:books}
+    password: ${DB_PASSWORD:books}
+  flyway:
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+        default-page-size: 20
+
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    try-it-out-enabled: true
+    display-request-duration: true
+    persist-authorization: true
+
+booklending:
+  security:
+    users:
+      - username: librarian@example.com
+        password: "{bcrypt}$2a$10$iKbeFJQBFH1DZpScBDd2CugEPjBB5d.m1FEKgXRH53cz/gVAxgznW"
+        role: LIBRARIAN
+      - username: alice@example.com
+        password: "{bcrypt}$2a$10$cgZCP8gIgqMKL2y8WESw2eNOoS8./O/vPmEp/xvAOY0yadl/X3.7q"
+        role: MEMBER
+      - username: bob@example.com
+        password: "{bcrypt}$2a$10$L3lSrlTjHEzhP9bw6i9cuOBRAarlpAo.JpC6mquxwRbWuH/PoPUZq"
+        role: MEMBER
+      - username: ${BOOK_SERVICE_API_USER:book-service-api}
+        password: ${BOOK_SERVICE_API_PASSWORD_HASH:{bcrypt}$2a$10$Mnv/mznmQ7PXYaXfVj6Upu/bttCse5l9moISCeRtY6FFQqQvkwppi}
+        role: SERVICE
